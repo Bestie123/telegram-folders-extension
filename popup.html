@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+  <title>Папки Telegram</title>
+</head>
+<body>
+  <div class="pp-container">
+    <!-- Header -->
+    <header class="pp-header">
+      <div class="pp-header-left">
+        <h1>Папки Telegram</h1>
+        <p class="pp-sub">Управление папками чатов для Telegram Web</p>
+      </div>
+      <div class="pp-header-actions">
+        <button id="openInTab" class="pp-header-btn" title="Открыть в новой вкладке">
+          <span>↗️</span>
+        </button>
+        <button id="themeToggle" class="pp-header-btn" title="Переключить тему">
+          <span class="pp-theme-icon-light">☀️</span>
+          <span class="pp-theme-icon-dark">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Quick Create -->
+    <section class="pp-section">
+      <h2 class="pp-section-title">Быстрое создание</h2>
+      <div class="pp-form-row">
+        <input type="text" id="qName" class="pp-input" placeholder="Название папки" />
+        <button id="qCreate" class="pp-btn pp-btn-primary">Создать</button>
+      </div>
+      <div class="pp-form-row">
+        <input type="text" id="qKeywords" class="pp-input" placeholder="Ключевые слова (через запятую)" />
+      </div>
+      <p class="pp-hint">После создания папка появится в sidebar на странице Telegram.</p>
+    </section>
+
+    <!-- Presets -->
+    <section class="pp-section">
+      <h2 class="pp-section-title">Стандартные папки</h2>
+      <button id="addPresets" class="pp-presets-btn">+ Добавить 10 стандартных папок</button>
+    </section>
+
+    <!-- Folder List -->
+    <section class="pp-section">
+      <h2 class="pp-section-title">Мои папки <span id="folderCount"></span></h2>
+      <div id="folderList" class="pp-list"></div>
+    </section>
+
+    <!-- Settings -->
+    <div class="pp-settings">
+      <input type="checkbox" id="onlyMine" class="pp-checkbox" />
+      <label for="onlyMine" class="pp-settings-label">Только мои папки в sidebar</label>
+    </div>
+
+    <!-- Editor Panel (slides in from right) -->
+    <div id="editor" class="pp-editor hidden">
+      <div class="pp-editor-header">
+        <button id="editorBack" class="pp-editor-back">←</button>
+        <h2 id="editorTitle" class="pp-editor-title">Редактировать папку</h2>
+      </div>
+      
+      <div class="pp-editor-body">
+        <!-- Name & Icon -->
+        <div class="pp-field">
+          <label class="pp-field-label">Название</label>
+          <div class="pp-field-row">
+            <input type="text" id="fName" class="pp-input" placeholder="Моя папка" />
+            <input type="text" id="fIcon" class="pp-input pp-input-icon" maxlength="4" placeholder="📁" />
+          </div>
+        </div>
+
+        <!-- Source -->
+        <div class="pp-field">
+          <label class="pp-field-label">Тип папки</label>
+          <div class="pp-radio-group">
+            <label class="pp-radio">
+              <input type="radio" name="fSource" value="custom" checked />
+              <span class="pp-radio-label">Моя папка</span>
+            </label>
+            <label class="pp-radio">
+              <input type="radio" name="fSource" value="telegram" />
+              <span class="pp-radio-label">Папка Telegram</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <fieldset class="pp-filters">
+          <legend>Фильтры</legend>
+          
+          <div class="pp-filter-row">
+            <label class="pp-checkbox-label">
+              <input type="checkbox" id="flUnread" />
+              <span class="pp-checkbox-text">Только непрочитанные</span>
+            </label>
+            <label class="pp-checkbox-label">
+              <input type="checkbox" id="flMuted" />
+              <span class="pp-checkbox-text">Только заглушённые</span>
+            </label>
+            <label class="pp-checkbox-label">
+              <input type="checkbox" id="flFav" />
+              <span class="pp-checkbox-text">Только избранное</span>
+            </label>
+          </div>
+
+          <div class="pp-filter-row">
+            <span class="pp-checkbox-text" style="width:100%">Типы чатов:</span>
+            <label class="pp-checkbox-label">
+              <input type="checkbox" class="flType" value="private" />
+              <span class="pp-checkbox-text">Личные</span>
+            </label>
+            <label class="pp-checkbox-label">
+              <input type="checkbox" class="flType" value="group" />
+              <span class="pp-checkbox-text">Группы</span>
+            </label>
+            <label class="pp-checkbox-label">
+              <input type="checkbox" class="flType" value="channel" />
+              <span class="pp-checkbox-text">Каналы</span>
+            </label>
+          </div>
+
+          <div class="pp-field" style="margin-bottom:0">
+            <label class="pp-field-label">Ключевые слова</label>
+            <input type="text" id="flKeywords" class="pp-input" placeholder="работа, проект" />
+          </div>
+        </fieldset>
+
+        <!-- Chat Selector -->
+        <fieldset class="pp-filters">
+          <legend>Ручной выбор чатов</legend>
+          
+          <div class="pp-chat-selector">
+            <div class="pp-chat-search">
+              <input type="text" id="chatSearch" class="pp-input" placeholder="🔍 Поиск чата..." />
+            </div>
+            
+            <div class="pp-chat-filters">
+              <label class="pp-checkbox-label">
+                <input type="checkbox" id="cfAll" checked />
+                <span class="pp-checkbox-text">Все</span>
+              </label>
+              <label class="pp-checkbox-label">
+                <input type="checkbox" id="cfGroup" value="group" />
+                <span class="pp-checkbox-text">Группы</span>
+              </label>
+              <label class="pp-checkbox-label">
+                <input type="checkbox" id="cfChannel" value="channel" />
+                <span class="pp-checkbox-text">Каналы</span>
+              </label>
+              <label class="pp-checkbox-label">
+                <input type="checkbox" id="cfBot" value="bot" />
+                <span class="pp-checkbox-text">Боты</span>
+              </label>
+              <label class="pp-checkbox-label">
+                <input type="checkbox" id="cfPrivate" value="private" />
+                <span class="pp-checkbox-text">Личные</span>
+              </label>
+            </div>
+
+            <div class="pp-chat-list">
+              <div class="pp-chat-column">
+                <div class="pp-chat-column-title">Включить в папку</div>
+                <div id="chatIncludeList" class="pp-chat-list-inner"></div>
+              </div>
+              <div class="pp-chat-column">
+                <div class="pp-chat-column-title">Исключить из папки</div>
+                <div id="chatExcludeList" class="pp-chat-list-inner"></div>
+              </div>
+            </div>
+          </div>
+          
+          <p class="pp-hint">Чаты из списка включения попадают в папку, из списка исключения — всегда исключаются.</p>
+        </fieldset>
+      </div>
+
+      <div class="pp-editor-footer">
+        <button id="saveFolder" class="pp-btn pp-btn-primary">Сохранить</button>
+        <button id="deleteFolder" class="pp-btn pp-btn-danger">Удалить</button>
+        <button id="cancelEdit" class="pp-btn pp-btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="tg-db-client.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
